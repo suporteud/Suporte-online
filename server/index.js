@@ -10,7 +10,7 @@ import { createServer } from 'node:http';
 import { readFile, appendFile } from 'node:fs/promises';
 import { join, normalize as normPath } from 'node:path';
 import { answer, loadKnowledge, knowledgeStats } from './bot.js';
-import { iaAtiva, responderComIA } from './ia.js';
+import { iaAtiva, descricaoIA, responderComIA } from './ia.js';
 
 const PUBLIC = join(ROOT, 'public');
 const LOG_SEM_RESPOSTA = join(ROOT, 'data', 'sem-resposta.jsonl');
@@ -85,7 +85,7 @@ const server = createServer(async (req, res) => {
       const linhas = (await readFile(LOG_SEM_RESPOSTA, 'utf8').catch(() => '')).trim().split('\n').filter(Boolean);
       return json(res, 200, linhas.map(l => JSON.parse(l)).reverse());
     }
-    if (url.pathname === '/api/status') return json(res, 200, { ok: true, bot: 'Sudi', ia: iaAtiva(), ...knowledgeStats() });
+    if (url.pathname === '/api/status') return json(res, 200, { ok: true, bot: 'Sudi', ia: descricaoIA(), ...knowledgeStats() });
     if (url.pathname === '/api/recarregar' && req.method === 'POST') return json(res, 200, loadKnowledge());
 
     if (req.method === 'GET') {
@@ -107,5 +107,5 @@ const server = createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   const s = knowledgeStats();
-  console.log(`🤖 Sudi rodando em http://localhost:${PORT}  (FAQ: ${s.faq} itens, páginas lidas: ${s.paginas}, IA: ${iaAtiva() ? 'ligada' : 'desligada'})`);
+  console.log(`🤖 Sudi rodando em http://localhost:${PORT}  (FAQ: ${s.faq} itens, páginas lidas: ${s.paginas}, IA: ${descricaoIA()})`);
 });

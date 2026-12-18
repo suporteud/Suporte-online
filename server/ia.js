@@ -1,14 +1,27 @@
-// Respostas com IA (Claude), OPCIONAL.
-// Liga com SUDI_IA=on no .env e uma credencial da Anthropic:
-//   ant auth login        (recomendado no seu computador)
-//   ou ANTHROPIC_API_KEY=... no .env
+// Respostas com IA, OPCIONAL. Escolha no .env com SUDI_IA:
+//   SUDI_IA=off     -> sem IA, só busca por palavras-chave (padrão)
+//   SUDI_IA=ollama  -> IA gratuita rodando no seu computador (https://ollama.com)
+//   SUDI_IA=claude  -> Claude, da Anthropic (pago por uso). Credencial:
+//                      ant auth login  ou  ANTHROPIC_API_KEY=... no .env
 // A IA só usa como fonte o FAQ e as telas lidas do sistema (busca local),
 // então ela não inventa procedimentos que não estão na base.
 import Anthropic from '@anthropic-ai/sdk';
 import { buscar, contatoAtendimento } from './bot.js';
 
 const MODELO = process.env.SUDI_MODELO || 'claude-opus-5-5';
-export const iaAtiva = () => /^(on|1|true|sim)$/i.test(process.env.SUDI_IA || '');
+const OLLAMA_URL = (process.env.OLLAMA_URL || 'http://localhost:11434').replace(/\/$/, '');
+const OLLAMA_MODELO = process.env.SUDI_OLLAMA_MODELO || 'qwen2.5:7b';
+const OLLAMA_TIMEOUT_MS = Number(process.env.SUDI_OLLAMA_TIMEOUT || 60000);
+
+/** 'ollama', 'claude' ou null (desligada). "on" continua valendo como Claude. */
+export function provedorIA() {
+  const v = (process.env.SUDI_IA || '').trim().toLowerCase();
+  if (v === 'ollama') return 'ollama';
+  if (/^(on|1|true|sim|claude)$/.test(v)) return 'claude';
+  return null;
+}
+export const iaAtiva = () => provedorIA() !== null;
+export const descricaoIA = () => ({ ollama: `Ollama (${OLLAMA_MODELO})`, claude: `Claude (${MODELO})` })[provedorIA()] || 'desligada';
 
 let client;
 const cliente = () => (client ??= new Anthropic());
@@ -33,6 +46,17 @@ const FORMATO = {
   },
 };
 
+// Versão mais simples do esquema para modelos locais: link vazio ("") quando não houver.
+const FORMATO_OLLAMA = {
+  type: 'object',
+  properties: {
+    texto: { type: 'string' },
+    precisa_atendente: { type: 'boolean' },
+    link: { type: 'string' },
+  },
+  required: ['texto', 'precisa_atendente', 'link'],
+};
+
 function montarContexto(pergunta, historico) {
   // usa também a última pergunta do usuário para não perder o assunto em "e como faço isso?"
   const anterior = [...historico].reverse().find(m => m.role === 'user')?.content || '';
@@ -54,7 +78,36 @@ export async function responderComIA(pergunta, historico = []) {
     ...historico,
     { role: 'user', content: `<base_de_conhecimento>\n${contexto}\n</base_de_conhecimento>\n\nPergunta: ${pergunta}` },
   ];
+  const texto = provedorIA() === 'ollama' ? await chamarOllama(mensagens) : await chamarClaude(mensagens);
+  return texto == null ? null : interpretar(texto);
+}
 
+// Ollama: API local, gratuita. O "format" com o esquema obriga o modelo a devolver o JSON esperado.
+async function chamarOllama(mensagens) {
+  const res = await fetch(`${OLLAMA_URL}/api/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(OLLAMA_TIMEOUT_MS),
+    body: JSON.stringify({
+      model: OLLAMA_MODELO,
+      stream: false,
+      format: FORMATO_OLLAMA,
+      options: { temperature: 0.2 }, // respostas mais estáveis, menos "criativas"
+      messages: [
+        { role: 'system', content: `${SISTEMA}\nResponda sempre no formato JSON pedido, com os campos texto, precisa_atendente e link (use "" se não houver link).` },
+        ...mensagens,
+      ],
+    }),
+  });
+  if (!res.ok) {
+    const corpo = await res.text().catch(() => '');
+    throw new Error(`Ollama respondeu HTTP ${res.status}: ${corpo.slice(0, 200)}`);
+  }
+  const dados = await res.json();
+  return dados?.message?.content ?? null;
+}
+
+async function chamarClaude(mensagens) {
   const resp = await cliente().beta.messages.create({
     model: MODELO,
     max_tokens: 16000,
@@ -69,10 +122,13 @@ export async function responderComIA(pergunta, historico = []) {
 
   if (resp.stop_reason === 'refusal' || resp.stop_reason === 'max_tokens') return null;
   const bloco = resp.content.find(b => b.type === 'text');
-  if (!bloco) return null;
+  return bloco ? bloco.text : null;
+}
 
+function interpretar(textoJson) {
   let dados;
-  try { dados = JSON.parse(bloco.text); } catch { return null; }
+  try { dados = JSON.parse(textoJson); } catch { return null; }
+  if (!dados || typeof dados !== 'object') return null;
   if (typeof dados.texto !== 'string' || !dados.texto.trim()) return null;
 
   const r = { texto: dados.texto, fonte: 'ia' };

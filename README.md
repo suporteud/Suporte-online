@@ -30,16 +30,39 @@ Depois de editar o JSON: `curl -X POST localhost:3000/api/recarregar` (ou reinic
 
 ## Respostas com IA (opcional)
 
-Com a IA ligada, o Sudi usa o **Claude** para responder com mais naturalidade, entendendo a conversa
-(ex.: "e onde fica isso?"). Ele continua usando **só** o FAQ e as telas lidas como fonte, sem inventar
-procedimentos. Se a IA falhar ou estiver sem credencial, ele volta sozinho para a busca por palavras-chave.
+Com a IA ligada, o Sudi responde com mais naturalidade e entende a conversa (ex.: "e onde fica isso?").
+Ele continua usando **só** o FAQ e as telas lidas como fonte, sem inventar procedimentos. Se a IA falhar
+ou estiver desligada, ele volta sozinho para a busca por palavras-chave.
 
-1. Credencial da Anthropic: no seu computador, rode `ant auth login` (login pelo navegador, numa conta do
-   Claude Console) **ou** coloque `ANTHROPIC_API_KEY=...` no `.env`.
-2. No `.env`: `SUDI_IA=on`
-3. Reinicie com `npm start`. A linha de início mostra `IA: ligada`.
+Escolha no `.env` com `SUDI_IA`:
 
-Cada pergunta respondida pela IA gera um custo pequeno na conta da Anthropic.
+| Valor | O que usa | Custo |
+|---|---|---|
+| `off` (padrão) | Só busca por palavras-chave | Grátis |
+| `ollama` | IA rodando no seu computador | **Grátis**, os dados não saem da empresa |
+| `claude` | Claude, da Anthropic | Pago por pergunta |
+
+### Opção grátis: Ollama
+
+1. Instale o Ollama: https://ollama.com/download
+2. Baixe um modelo. O padrão do Sudi é o `qwen2.5:7b`, bom em português:
+
+```bash
+ollama pull qwen2.5:7b
+```
+
+3. No `.env`, coloque `SUDI_IA=ollama`.
+4. Rode `npm start`. A linha de início mostra `IA: Ollama (qwen2.5:7b)`.
+
+Requisitos: cerca de 8 GB de RAM livres para o `qwen2.5:7b`. Em máquina mais fraca, use um modelo menor,
+como `llama3.2:3b` (`ollama pull llama3.2:3b` e `SUDI_OLLAMA_MODELO=llama3.2:3b`). Ele é mais rápido, mas erra mais.
+Sem placa de vídeo, cada resposta pode levar de alguns segundos a mais de um minuto.
+
+### Opção paga: Claude
+
+1. Credencial da Anthropic: rode `ant auth login` (login pelo navegador, numa conta do Claude Console)
+   **ou** coloque `ANTHROPIC_API_KEY=...` no `.env`.
+2. No `.env`, coloque `SUDI_IA=claude`. Para gastar menos, use também `SUDI_MODELO=claude-haiku-5-5`.
 
 ## Falar com atendente
 
