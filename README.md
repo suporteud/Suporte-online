@@ -17,6 +17,20 @@ npm start
 
 Abra http://localhost:3000 e clique no balãozinho no canto inferior direito.
 
+### Como parar
+
+- No terminal onde ele está rodando, aperte **Ctrl + C**. Ou simplesmente **feche a janela** do terminal: o Sudi para junto.
+- Se você usa o **Ollama**, ele continua rodando em segundo plano mesmo depois de parar o Sudi. Para fechá-lo, clique com o botão direito no ícone da lhama 🦙 perto do relógio do Windows e escolha **Quit Ollama**.
+
+## Base de conhecimento atual
+
+O `data/conhecimento.json` tem 29 perguntas e respostas sobre o **Frotas Lojas UD (v4.37.1 BETA)**:
+acesso e senha, ponto no app, frequência e bônus, manutenção, despesas de viagem e descargas.
+Elas foram montadas a partir da documentação do repositório `frotas-lojasud` (`README.md` e `docs/`).
+Revise com a equipe e ajuste o que for preciso.
+
+No Frotas, que é PHP com a interface em `index.html`, o balão entraria com a linha do `<script>` antes de `</body>` nesse arquivo.
+
 ## De onde o Sudi tira as respostas
 
 | Fonte | Arquivo | Quem preenche |
