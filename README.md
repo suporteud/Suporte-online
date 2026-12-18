@@ -53,7 +53,36 @@ Uma linha antes de `</body>` no layout principal do sistema:
 <script src="https://SEU-SERVIDOR/sudi.js" data-api="https://SEU-SERVIDOR" data-cor="#1f6feb" defer></script>
 ```
 
-O widget usa Shadow DOM, então não conflita com o CSS/JS do sistema, seja ele PHP, Laravel, React ou outro.
+O widget usa Shadow DOM, então não conflita com o CSS/JS do sistema.
+
+### O que descobrimos sobre o sistema atual (Gestão UD)
+
+Leitura só da tela pública de login, sem logar nem enviar nada:
+
+- **Next.js** (React, App Router, build com Turbopack) hospedado na **Vercel**.
+- Login em `/login` com `email` + `senha`, enviado por **Server Action** (POST). O crawler só usa GET, então não aciona nenhuma ação.
+- As páginas são renderizadas no servidor, então o HTML já traz títulos, menus e rótulos que o crawler consegue ler.
+
+No Next.js, o balão entra no `app/layout.tsx` (vale para todas as telas):
+
+```tsx
+import Script from 'next/script';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="pt-BR">
+      <body>
+        {children}
+        <Script src="https://SEU-SERVIDOR/sudi.js" data-api="https://SEU-SERVIDOR" strategy="lazyOnload" />
+      </body>
+    </html>
+  );
+}
+```
+
+Mais adiante, o Sudi pode virar um componente React dentro do próprio projeto, e a API `/api/chat`
+pode virar uma Route Handler do Next.js (`app/api/sudi/route.ts`). Assim ele passa a usar o login do
+usuário e não precisa mais de cookie copiado.
 
 ## Estrutura
 
