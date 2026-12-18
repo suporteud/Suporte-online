@@ -1,7 +1,7 @@
 # 🤖 Sudi — robô de suporte online
 
 Protótipo de um **balãozinho de atendimento por bot** para o sistema de gestão.
-Versão de **teste**: roda em `localhost` com Node.js 18+.
+Versão de **teste**: roda em `localhost` com Node.js 22.13+ (recomendado 24 LTS, com SQLite nativo).
 
 ![Prévia](docs/preview.png)
 
@@ -17,15 +17,55 @@ npm start
 
 Abra http://localhost:3000 e clique no balãozinho no canto inferior direito.
 
+### Escolher o sistema
+
+O Sudi pergunta qual sistema a pessoa usa. Cada sistema com perguntas cadastradas abre o próprio FAQ.
+Enquanto a base estiver vazia, o Sudi aceita a dúvida para registro e oferece o WhatsApp com o nome do sistema preenchido. A resposta da equipe ainda é por lá.
+Quem não souber o nome pode escolher **Outro / Não sei o nome**.
+**Trocar sistema** limpa a tela e o rascunho e começa outra conversa. O histórico do servidor é preservado durante o prazo de guarda. Fechar e reabrir o balão mantém a seleção na página.
+
+O menu vem de `GET /api/sistemas`. Para incluir outra opção, adicione um `id` único e um `nome`
+em `server/sistemas.js`, crie `data/faq/<id>.json` com `{"sugestoes": [], "itens": []}` e reinicie o servidor.
+O widget envia o identificador no campo `sistema` de `POST /api/chat`.
+Por compatibilidade, chamadas antigas sem esse campo continuam usando o Frotas.
+
 ### Como parar
 
 - No terminal onde ele está rodando, aperte **Ctrl + C**. Ou simplesmente **feche a janela** do terminal: o Sudi para junto.
 - Se você usa o **Ollama**, ele continua rodando em segundo plano mesmo depois de parar o Sudi. Para fechá-lo, clique com o botão direito no ícone da lhama 🦙 perto do relógio do Windows e escolha **Quit Ollama**.
 
+## Como cadastrar perguntas e respostas
+
+1. Abra o terminal na pasta do projeto. Se o Sudi já estiver rodando nesse terminal, pare com **Ctrl + C**.
+2. Digite `npm run cadastrar` e pressione Enter.
+3. Escolha o número do sistema. Digite a pergunta como um funcionário faria e a resposta em uma linha.
+4. Se quiser, inclua palavras que as pessoas usam para esse assunto, separadas por vírgula. Exemplo para o Frotas — `ponto pendente, sem sinal, sem internet`. Pressione Enter para pular.
+5. Confira o resumo. Digite **s** e pressione Enter para salvar ou apenas Enter para cancelar.
+6. Repita para cadastrar mais perguntas. Ao terminar, rode `npm test` e depois `npm start`. Se o servidor ficou aberto em outro terminal, recarregue com `curl -X POST http://localhost:3000/api/recarregar` em vez de iniciar outro.
+7. No balão, use **Trocar sistema**, escolha o sistema de novo e teste a pergunta.
+
+O cadastro grava no projeto local. Compartilhe os arquivos pelo fluxo de revisão e publicação da equipe.
+O repositório é público. Use orientações aprovadas e evite dados pessoais, senhas e informações internas.
+O cadastro bloqueia perguntas repetidas no mesmo sistema. Para corrigir uma resposta existente,
+edite apenas o campo `resposta` no arquivo correspondente e repita os passos 6 e 7.
+
+| Opção | Sistema | Arquivo |
+|---|---|---|
+| 1 | Frotas | `data/faq/frotas.json` |
+| 2 | Gestão UD | `data/faq/gestao-ud.json` |
+| 3 | Sistema JRetail (RS) | `data/faq/jretail-rs.json` |
+| 4 | MICROWOK CLOUD | `data/faq/microwok-cloud.json` |
+| 5 | APP EXPEDIÇÃO | `data/faq/expedicao.json` |
+| 6 | APP FULLFILMIT | `data/faq/fullfilmit.json` |
+
+Quando `sugestoes` estiver vazio, as quatro primeiras perguntas da base aparecem como atalhos.
+A opção **Outro / Não sei o nome** sempre leva ao atendimento humano. O campo `porSistema` em
+`GET /api/status` mostra a quantidade de perguntas carregadas em cada base.
+
 ## Base de conhecimento atual
 
-O `data/conhecimento.json` tem 29 perguntas e respostas sobre o **Frotas Lojas UD (v4.37.1 BETA)**:
-acesso e senha, ponto no app, frequência e bônus, manutenção, despesas de viagem e descargas.
+O `data/faq/frotas.json` tem 47 perguntas e respostas sobre o **Frotas Lojas UD (até v4.38 BETA)**:
+acesso e senha, ponto no app, frequência e bônus, manutenção, despesas de viagem, rastreamento, abastecimento e descargas.
 Elas foram montadas a partir da documentação do repositório `frotas-lojasud` (`README.md` e `docs/`).
 Revise com a equipe e ajuste o que for preciso.
 
@@ -35,17 +75,22 @@ No Frotas, que é PHP com a interface em `index.html`, o balão entraria com a l
 
 | Fonte | Arquivo | Quem preenche |
 |---|---|---|
-| Perguntas e respostas (FAQ) | `data/conhecimento.json` | A equipe de suporte, à mão |
-| Telas do sistema | `data/paginas.json` | O crawler (`npm run crawl`), automaticamente |
+| Perguntas e respostas (FAQ) | `data/faq/<id>.json` | A equipe com `npm run cadastrar` |
+| Telas do Frotas | `data/paginas.json` | O crawler (`npm run crawl`), automaticamente |
 
-A busca é por palavras-chave (sem acento, singular/plural). O FAQ tem prioridade; se nada casar,
-ele procura nas telas lidas do sistema e devolve o nome da tela, seus campos e um link para ela.
-Depois de editar o JSON: `curl -X POST localhost:3000/api/recarregar` (ou reinicie).
+A busca combina palavras-chave, cobertura da pergunta e similaridade com exemplos do próprio sistema.
+Ao iniciar ou recarregar, o classificador local calcula pesos TF-IDF de termos e fragmentos de três letras.
+A frase de exemplo mais próxima de cada pergunta contribui para a classificação. A resposta vem da base.
+Para ensinar variações, adicione ao item o campo opcional `"exemplos": ["frase curta", "outra forma de perguntar"]`.
+Use frases fictícias e revisadas. Conversas privadas não são usadas como treino automático.
+O treino local não altera os modelos do Ollama ou Claude. Confira as [fontes e 120 perguntas para revisão](docs/pesquisa.md).
+
+Depois de editar o JSON, rode `npm test` e reinicie ou use `curl -X POST localhost:3000/api/recarregar`.
 
 ## Respostas com IA (opcional)
 
 Com a IA ligada, o Sudi responde com mais naturalidade e entende a conversa (ex.: "e onde fica isso?").
-Ele continua usando **só** o FAQ e as telas lidas como fonte, sem inventar procedimentos. Se a IA falhar
+O modelo recebe as referências selecionadas e até oito mensagens da conversa. Revise as respostas, pois modelos podem errar. Habilitar um provedor externo envia esses dados a terceiros. Se a IA falhar
 ou estiver desligada, ele volta sozinho para a busca por palavras-chave.
 
 Escolha no `.env` com `SUDI_IA`:
@@ -80,19 +125,37 @@ Sem placa de vídeo, cada resposta pode levar de alguns segundos a mais de um mi
 
 ## Falar com atendente
 
-Quando o Sudi não sabe a resposta, ou a pessoa pede um humano, aparecem botões de **WhatsApp** e **E-mail**
-com a dúvida já escrita. Configure em `data/conhecimento.json`, no bloco `atendimento`:
+Quando o Sudi não sabe a resposta ou a pessoa pede um atendente, o balão mostra o **WhatsApp (37) 99902-6137**.
+Ao tocar no botão, a pessoa pode revisar a dúvida antes de enviar. O botão de e-mail só aparece se o endereço estiver preenchido.
+Os contatos ficam em `data/atendimento.json`. Exemplo de configuração:
 
 ```json
-"atendimento": { "whatsapp": "5511999999999", "email": "suporte@suaempresa.com.br", "horario": "Seg a sex, 8h às 18h" }
+{ "whatsapp": "5511999999999", "email": "suporte@suaempresa.com.br", "horario": "Seg a sex, 8h às 18h" }
 ```
 
 ![Atendente](docs/preview-atendente.png)
 
-## Perguntas sem resposta
+## Triagem de erros
 
-Toda pergunta que o Sudi não soube responder fica em `data/sem-resposta.jsonl` (fora do git).
-Para ver a lista: http://localhost:3000/api/sem-resposta. Use-a para criar novos itens no FAQ.
+Cada conversa recebe uma avaliação preliminar local. Uma atividade agendada pelo responsável no Codex pode ler a conversa e gravar um parecer na mesma fila privada. Rode `npm run chamados` para revisar. Consulte o [passo a passo](docs/triagem.md) e o [texto para o agendamento](docs/agendamento-codex.md).
+
+## Consultar o histórico de atendimento
+
+No terminal do servidor, use o identificador do sistema e, para ler uma conversa, copie o ID da primeira coluna.
+
+```bash
+npm run historico
+npm run historico -- frotas
+npm run historico -- frotas --pendentes
+npm run historico -- frotas ID_DA_CONVERSA
+```
+
+A listagem mostra até 100 conversas recentes. O filtro `--pendentes` procura conversas com pelo menos uma dúvida sem resposta. Um pedido explícito de contato pode ser encaminhado mesmo sem uma dúvida pendente.
+A antiga rota pública `/api/sem-resposta` foi retirada. Arquivos antigos `data/sem-resposta.jsonl` não são importados nem apagados.
+Consulte a [estrutura para o futuro app e a política de guarda](docs/historico.md).
+
+Veja também as [perguntas em linguagem simples](docs/perguntas-simples.md).
+Rode `npm test` para conferir a busca, o menu, os encaminhamentos e o armazenamento.
 
 ## Ler o sistema de gestão (crawler somente leitura)
 
@@ -114,6 +177,10 @@ Garantias de segurança do crawler (`server/crawler.js`):
 - O resultado (`data/paginas.json`) fica fora do git, pois pode conter dados internos.
 
 > O cookie dá acesso à sua conta: não compartilhe nem faça commit do `.env`.
+
+## Piloto no Frotas web
+
+Veja [o passo a passo para a ALPHA](docs/piloto-frotas.md). O piloto usa um único SQLite privado, com o PHP validando o login. O atributo `data-sistema-inicial="frotas"` abre o atendimento do Frotas e `data-bloqueio="auth-locked"` limpa a tela do chat quando o Frotas volta ao login.
 
 ## Como colocar o balão no sistema real (quando sair do teste)
 
@@ -164,10 +231,11 @@ server/bot.js          motor de respostas (busca por palavras-chave)
 server/ia.js           respostas com IA (Claude), opcional
 server/env.js          leitura do arquivo .env
 server/crawler.js      leitor somente-leitura do sistema
-data/conhecimento.json FAQ editável
+data/faq/              FAQ de cada sistema
+data/atendimento.json Contatos compartilhados
+server/cadastrar.js   Cadastro pelo terminal
 ```
 
 ## Próximos passos sugeridos
 - Trocar os exemplos do FAQ pelos procedimentos reais.
-- Preencher os contatos de atendimento.
 - Integrar ao próprio projeto Next.js (componente React + rota de API), usando o login do usuário.

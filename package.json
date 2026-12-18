@@ -6,11 +6,15 @@
   "type": "module",
   "scripts": {
     "start": "node server/index.js",
+    "cadastrar": "node server/cadastrar.js",
+    "historico": "node server/historico.js",
+    "triagem": "node server/fila.js",
+    "chamados": "node server/chamados.js",
     "crawl": "node server/crawler.js",
-    "test": "node server/selftest.js"
+    "test": "node server/selftest.js && node server/test-conversas.js && node server/test-triagem.js && node server/test-vinculo.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.13.0"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0"

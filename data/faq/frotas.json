@@ -1,0 +1,761 @@
+{
+  "_comentario": "Frotas Lojas UD até v4.38 BETA. Fontes e critérios em docs/pesquisa.md. Exemplos são variações da mesma intenção.",
+  "sugestoes": [
+    "Como bato o ponto no celular?",
+    "Esqueci minha senha",
+    "Por que o bônus mensal foi suspenso?",
+    "Falar com atendente"
+  ],
+  "itens": [
+    {
+      "pergunta": "Esqueci minha senha, como recupero?",
+      "palavras_chave": [
+        "senha",
+        "esqueci",
+        "esqueci senha",
+        "recuperar senha",
+        "redefinir",
+        "nova senha",
+        "perdi a senha"
+      ],
+      "resposta": "O Frotas não tem recuperação automática de senha. Peça ao **administrador** do sistema: ele ajusta seu usuário em **⚙️ CADASTROS** e pode marcar **Trocar senha no próximo acesso**, para você criar uma senha nova ao entrar.",
+      "exemplos": [
+        "não lembro a senha de entrar",
+        "como resetar meu acesso esqueci a senha"
+      ]
+    },
+    {
+      "pergunta": "O sistema pediu para trocar a senha ao entrar",
+      "palavras_chave": [
+        "trocar senha",
+        "troca de senha",
+        "proximo acesso",
+        "pediu nova senha",
+        "alterar senha",
+        "mudar senha"
+      ],
+      "resposta": "Isso acontece quando o administrador marcou **Trocar senha no próximo acesso** no seu cadastro. Confirme uma senha nova e o acesso é liberado no sistema, no app e no PWA.",
+      "exemplos": [
+        "ao entrar mandou criar outra senha",
+        "apareceu troca obrigatória de senha"
+      ]
+    },
+    {
+      "pergunta": "Não consigo ver uma aba ou aparece acesso negado",
+      "palavras_chave": [
+        "acesso negado",
+        "sem permissao",
+        "permissao",
+        "nao aparece aba",
+        "nao vejo",
+        "bloqueado",
+        "sem acesso",
+        "aba sumiu"
+      ],
+      "resposta": "As abas e ações dependem das **permissões do seu grupo** e das **permissões individuais**, configuradas em **⚙️ CADASTROS**. Se falta alguma, peça ao administrador para revisar seu acesso.",
+      "exemplos": [
+        "cadê o menu desapareceu",
+        "não tenho permissão pra abrir essa aba"
+      ]
+    },
+    {
+      "pergunta": "Como bato o ponto no celular?",
+      "palavras_chave": [
+        "bater ponto",
+        "registrar ponto",
+        "marcar ponto",
+        "ponto celular",
+        "ponto app",
+        "entrada",
+        "saida",
+        "batida",
+        "gps",
+        "localizacao",
+        "precisao",
+        "gps nao pega"
+      ],
+      "resposta": "Use o app Android 4.36 (código 77) ou o PWA atualizado:\n1. Abra **Ponto** e confira o próximo evento.\n2. Autorize a localização (GPS).\n3. Confirme.\nSe a precisão do GPS for insuficiente, atualize a localização e tente de novo. **Registro confirmado** significa que o Frotas recebeu a batida.",
+      "exemplos": [
+        "onde marco a entrada pelo telefone",
+        "precisão do gps ruim na hora de bater"
+      ]
+    },
+    {
+      "pergunta": "Meu ponto ficou pendente ou salvo offline",
+      "palavras_chave": [
+        "ponto pendente",
+        "offline",
+        "sem internet",
+        "nao sincronizou",
+        "sincronizar",
+        "salvo offline",
+        "nao enviou ponto",
+        "sem sinal",
+        "sem rede",
+        "sem conexao",
+        "nao sincroniza",
+        "nao subiu"
+      ],
+      "resposta": "A batida fica guardada no aparelho e é enviada quando houver conexão. **Não limpe os dados nem reinstale o app**: reconecte com o mesmo usuário e confira se a marcação chegou ao Frotas. Só depois disso faça qualquer limpeza.",
+      "exemplos": [
+        "bati fora de área e ficou sem enviar",
+        "ponto ficou na fila sem conexão"
+      ]
+    },
+    {
+      "pergunta": "Apareceu evento fora de sequência ou limite atingido no ponto",
+      "palavras_chave": [
+        "fora de sequencia",
+        "limite atingido",
+        "horario anterior",
+        "erro ponto",
+        "nao deixa bater",
+        "periodo fechado",
+        "afastamento"
+      ],
+      "resposta": "Confira as batidas do dia e **peça um ajuste ao responsável**. Não crie uma segunda marcação para substituir a primeira. Se aparecer **período fechado** ou **afastamento ativo**, o responsável precisa conferir o período antes de ajustar.",
+      "exemplos": [
+        "apareceu horário anterior ao bater",
+        "limite diário de batidas esgotado"
+      ]
+    },
+    {
+      "pergunta": "Bati o ponto errado, como corrijo?",
+      "palavras_chave": [
+        "corrigir ponto",
+        "ajustar ponto",
+        "ponto errado",
+        "ajuste de ponto",
+        "esqueci de bater",
+        "correcao de ponto",
+        "consertar marcação",
+        "errei batida"
+      ],
+      "resposta": "A correção é feita pelo fluxo de **ajuste com motivo e aprovação**: peça ao seu gestor. Na **Lista de presença**, ele confere a marcação original, a substituta e a auditoria. Um pedido ainda pendente **não** equivale a uma correção aplicada.",
+      "exemplos": [
+        "esqueci de registrar a saída",
+        "como arrumar uma batida errada"
+      ]
+    },
+    {
+      "pergunta": "Como libero o ponto para um motorista?",
+      "palavras_chave": [
+        "liberar ponto",
+        "motorista nao ve ponto",
+        "aba ponto",
+        "habilitar ponto",
+        "acesso ao ponto"
+      ],
+      "resposta": "1. Em **⚙️ CADASTROS**, confira se o usuário está vinculado ao motorista ativo correto.\n2. Em **Acesso ao ponto e presença**, libere a aba Ponto no Android, no PWA ou nos dois.\n3. Habilite **Ver as próprias marcações de hoje** e **Registrar a própria entrada ou saída**.\n4. Confira a jornada vigente e o limite diário nas configurações de presença.",
+      "exemplos": [
+        "habilitar marcações pro condutor",
+        "motorista não tem a aba de registrar"
+      ]
+    },
+    {
+      "pergunta": "O ponto é enviado para a Sólides?",
+      "palavras_chave": [
+        "solides",
+        "envio solides",
+        "integracao ponto",
+        "rh",
+        "batidas solides"
+      ],
+      "resposta": "Não. Hoje o Frotas é o destino das marcações e **o envio de ponto à Sólides está desligado**. A batida confirmada no app já está registrada no Frotas.",
+      "exemplos": [
+        "a batida vai pro rh também",
+        "o relógio sincroniza com a solides"
+      ]
+    },
+    {
+      "pergunta": "Como exporto meu histórico de ponto (TXT)?",
+      "palavras_chave": [
+        "txt",
+        "exportar ponto",
+        "log de ponto",
+        "historico ponto",
+        "baixar ponto",
+        "arquivo txt",
+        "arquivo das batidas"
+      ],
+      "resposta": "No app Android, vá em **Ponto → Exportar meu log de ponto (TXT)**. O arquivo ajuda no diagnóstico, mas o que vale é o histórico do Frotas. Trate o arquivo como informação pessoal.",
+      "exemplos": [
+        "preciso mandar o arquivo das batidas",
+        "baixar log txt no android"
+      ]
+    },
+    {
+      "pergunta": "Vou atualizar ou reinstalar o app do motorista",
+      "palavras_chave": [
+        "atualizar app",
+        "reinstalar",
+        "instalar app",
+        "nova versao app",
+        "limpar dados",
+        "apk",
+        "pwa"
+      ],
+      "resposta": "Antes de atualizar o PWA ou reinstalar o Android, **confira se não há pontos pendentes** no aparelho. Batidas salvas offline podem se perder se você limpar os dados antes da sincronização.",
+      "exemplos": [
+        "quero apagar e instalar de novo",
+        "se desinstalar perco batidas pendentes"
+      ]
+    },
+    {
+      "pergunta": "Como lanço frequência, faltas, atestados e férias?",
+      "palavras_chave": [
+        "frequencia",
+        "frequencia mensal",
+        "falta",
+        "atestado",
+        "ferias",
+        "lancar ferias",
+        "dias trabalhados"
+      ],
+      "resposta": "Em **Frequência mensal**, registre os dias trabalhados, as faltas justificadas ou injustificadas e os atestados. Lance **férias como afastamento**, com início e fim. Resolva conflitos com dias manuais antes de salvar.",
+      "exemplos": [
+        "lançar falta justificada de funcionário",
+        "registrar afastamento de férias"
+      ]
+    },
+    {
+      "pergunta": "Por que o bônus mensal da Rota UD foi suspenso?",
+      "palavras_chave": [
+        "bonus suspenso",
+        "mensal suspenso",
+        "perdi bonus",
+        "bonus mensal",
+        "rota ud",
+        "nao recebeu bonus"
+      ],
+      "resposta": "O mensal é suspenso quando há **falta injustificada**, **mais de dois dias de atestado no mês** ou **atestados no mês atual e no anterior**. Confira a Frequência mensal da competência e também a do mês anterior.",
+      "exemplos": [
+        "cortaram meu prêmio mensal",
+        "atestado corta o bônus"
+      ]
+    },
+    {
+      "pergunta": "Como as férias afetam o bônus mensal?",
+      "palavras_chave": [
+        "ferias bonus",
+        "proporcional",
+        "calculo mensal",
+        "dias considerados",
+        "desconto ferias"
+      ],
+      "resposta": "O mensal fica proporcional aos dias fora de férias: **base × (dias do mês − dias de férias) ÷ dias do mês**. Exemplo: mês de 30 dias, 6 de férias e base de R$ 400,00 → R$ 400,00 × 24 ÷ 30 = **R$ 320,00**. O mês inteiro em férias zera o mensal.",
+      "exemplos": [
+        "quanto recebo com férias parciais",
+        "mês inteiro de férias zera o bônus"
+      ]
+    },
+    {
+      "pergunta": "O que é o adicional de 20% no Excel de Rotas?",
+      "palavras_chave": [
+        "20%",
+        "adicional",
+        "extra 20",
+        "vinte por cento",
+        "total final"
+      ],
+      "resposta": "É o adicional aprovado, mostrado na coluna **Extra 20%** e somado no **Total final**, uma vez por motorista e por competência. Exemplo: mensal de R$ 400,00 com R$ 80,00 de adicional → total de R$ 480,00. A decisão dos 20% é separada do cálculo do mensal.",
+      "exemplos": [
+        "como entra o adicional no total",
+        "ganho vinte por cento a mais"
+      ]
+    },
+    {
+      "pergunta": "Como confiro o bônus no Excel?",
+      "palavras_chave": [
+        "excel",
+        "planilha",
+        "exportar excel",
+        "relatorio bonus",
+        "conferir bonus",
+        "excel de rotas",
+        "relatorio"
+      ],
+      "resposta": "Em **📍 KM / ROTAS**, exporte o Excel geral ou use a exportação do **Painel de bônus**, e compare o resumo por motorista com o painel da mesma competência. Zero é uma contagem conhecida; **célula vazia** indica dado indisponível, pendente ou sem aplicação.",
+      "exemplos": [
+        "planilha de bônus tem coluna vazia",
+        "onde exporto relatório de rota ud"
+      ]
+    },
+    {
+      "pergunta": "Quem pode autorizar uma manutenção?",
+      "palavras_chave": [
+        "autorizar manutencao",
+        "alcada",
+        "aprovar manutencao",
+        "limite gerente",
+        "1200",
+        "gerente aprova"
+      ],
+      "resposta": "O **gerente** analisa pedidos de até **R$ 1.200,00** (inclusive), considerando o total da cotação escolhida. Vale o menor limite entre esse teto, a política geral, o limite individual e, em emergências, o limite emergencial. Acima disso, a decisão é do perfil superior.",
+      "exemplos": [
+        "qual o teto de aprovação da gerência",
+        "orçamento da oficina até quanto o gerente libera"
+      ]
+    },
+    {
+      "pergunta": "Um pedido de manutenção não aparece na minha fila de autorizações",
+      "palavras_chave": [
+        "nao aparece fila",
+        "fila autorizacoes",
+        "pedido sumiu",
+        "nao consigo aprovar",
+        "acima do limite",
+        "gerente nao ve pedido",
+        "nao ve pedido",
+        "pedido manutencao nao aparece",
+        "gerente nao ve"
+      ],
+      "resposta": "Em **🧾 AUTORIZAÇÕES**, o gerente só vê pedidos pendentes **dentro da sua alçada**. Pedidos acima do limite continuam disponíveis para consulta em **🔧 MANUTENÇÃO**, mas a decisão cabe ao perfil superior. Trocar a cotação não libera um pedido que já estava acima da alçada.",
+      "exemplos": [
+        "aprovação sumiu do painel do gerente",
+        "não acho pedido na fila"
+      ]
+    },
+    {
+      "pergunta": "Deu erro ao autorizar uma manutenção",
+      "palavras_chave": [
+        "erro autorizar",
+        "erro 400",
+        "falha aprovacao",
+        "nao salvou autorizacao"
+      ],
+      "resposta": "Atualize a lista e **confira o estado do pedido** antes de tentar de novo: a autorização pode já ter sido registrada. Se o erro continuar, fale com o suporte informando o pedido e o horário.",
+      "exemplos": [
+        "apareceu falha na aprovação da oficina",
+        "erro ao confirmar autorização"
+      ]
+    },
+    {
+      "pergunta": "Qual período a comparação de preços da manutenção usa?",
+      "palavras_chave": [
+        "comparacao de preco",
+        "historico de precos",
+        "preco peca",
+        "periodo comparacao"
+      ],
+      "resposta": "A comparação considera o **início do ano da solicitação** ou **seis meses antes**, o que ocorrer primeiro. Ela compara peça com peça e serviço com serviço. Essa janela não limita garantia nem vencimento.",
+      "exemplos": [
+        "comparar preço antigo do serviço",
+        "histórico do valor da peça"
+      ]
+    },
+    {
+      "pergunta": "Como corrijo a apuração de uma despesa de viagem?",
+      "palavras_chave": [
+        "corrigir apuracao",
+        "editar apuracao",
+        "despesa de viagem",
+        "prestacao de contas",
+        "corrigir gasto"
+      ],
+      "resposta": "1. Em **📍 KM / ROTAS → Despesa de viagem**, clique em **Ver**.\n2. Escolha **Editar apuração** e ajuste itens, quantidades, valores e comprovantes.\n3. Informe o **Motivo da correção** (3 a 500 caracteres) e confira o saldo.\n4. Clique em **Confirmar** (ou **Confirmar e imprimir comprovante**).",
+      "exemplos": [
+        "errei o valor do gasto na estrada",
+        "arrumar o comprovante da apuração"
+      ]
+    },
+    {
+      "pergunta": "O botão Editar apuração não aparece",
+      "palavras_chave": [
+        "editar apuracao nao aparece",
+        "botao sumiu",
+        "nao consigo editar despesa"
+      ],
+      "resposta": "Confira se você tem **acesso aos valores**, a situação da despesa e se a apuração **já foi conferida**. Despesas canceladas ou sem apuração ficam fora desse fluxo. Para salvar, resolva adicionais em aberto e inclua os comprovantes exigidos.",
+      "exemplos": [
+        "não aparece opção de editar despesa",
+        "edição da apuração bloqueada"
+      ]
+    },
+    {
+      "pergunta": "Quem registra devolução ou restituição da despesa de viagem?",
+      "palavras_chave": [
+        "devolucao",
+        "restituicao",
+        "devolver dinheiro",
+        "baixa financeiro",
+        "financeiro"
+      ],
+      "resposta": "O **Financeiro**. A permissão de editar a apuração, sozinha, não permite registrar devoluções ou restituições. Depois de uma correção, o sistema mostra a nova devolução prevista ou a restituição que o Financeiro precisa lançar.",
+      "exemplos": [
+        "quem faz o acerto da devolução",
+        "quem pode lançar restituição"
+      ]
+    },
+    {
+      "pergunta": "Como registro uma avaria na descarga?",
+      "palavras_chave": [
+        "avaria",
+        "divergencia",
+        "relato",
+        "foto descarga",
+        "checklist descarga",
+        "carga quebrada",
+        "mercadoria danificada",
+        "produto avariado",
+        "amassado",
+        "quebrou",
+        "caixa quebrada",
+        "descarreguei"
+      ],
+      "resposta": "Depois da finalização física, quem tem permissão de revisão preenche **Descarga · relato de avaria ou divergência** e pode anexar uma imagem **JPG, PNG ou WebP de até 1 MB**. Uma anotação operacional **não** regulariza divergência fiscal: essa exige autorização de Compras.",
+      "exemplos": [
+        "caixa amassada na entrega",
+        "produto veio com defeito onde anexo foto"
+      ]
+    },
+    {
+      "pergunta": "O que significam os itens amarelos no checklist da descarga?",
+      "palavras_chave": [
+        "amarelo",
+        "nao conforme",
+        "pendente checklist",
+        "itens checklist",
+        "ok final"
+      ],
+      "resposta": "Amarelo marca itens **Não conforme** ou **Pendente**. A tela pede a confirmação da revisão antes de seguir. As respostas possíveis são OK, Não se aplica, Não conforme e Pendente.",
+      "exemplos": [
+        "conferência com item amarelo",
+        "pendência no checklist de descarga"
+      ]
+    },
+    {
+      "pergunta": "Posso editar o checklist depois de encerrar a descarga?",
+      "palavras_chave": [
+        "editar checklist",
+        "alterar checklist",
+        "checklist encerrado"
+      ],
+      "resposta": "Depois do encerramento, **só o usuário que confirmou** o encerramento pode editar o checklist.",
+      "exemplos": [
+        "posso mudar a conferência encerrada",
+        "quem altera checklist após fechamento"
+      ]
+    },
+    {
+      "pergunta": "Como funciona o resumo XML da descarga?",
+      "palavras_chave": [
+        "xml",
+        "resumo xml",
+        "nota fiscal",
+        "nf-e",
+        "danfe",
+        "somar notas",
+        "mesmo codigo",
+        "descricao diferente",
+        "produto duplicado",
+        "separou",
+        "agrupamento"
+      ],
+      "resposta": "O resumo junta as linhas das notas da descarga e **soma quantidades e valores quando o código e a descrição são iguais**. O mesmo código com descrições diferentes fica em linhas separadas. Diferenças de maiúsculas e espaços são ignoradas.",
+      "exemplos": [
+        "por que repetiu o código na nota",
+        "xml juntou linhas iguais"
+      ]
+    },
+    {
+      "pergunta": "O sistema está lento ou travando",
+      "palavras_chave": [
+        "lento",
+        "travando",
+        "travou",
+        "demorando",
+        "carregando",
+        "nao carrega",
+        "fora do ar",
+        "congelou",
+        "lentidao",
+        "tela branca",
+        "bugou",
+        "rodando",
+        "pagina congelada"
+      ],
+      "resposta": "Tente: 1) atualizar a página (F5); 2) limpar o cache do navegador (Ctrl+Shift+Del); 3) testar em outra aba ou navegador. Se continuar, anote o horário e a tela onde aconteceu e fale com o suporte.",
+      "exemplos": [
+        "tela fica rodando e não abre",
+        "página congelada demora demais"
+      ]
+    },
+    {
+      "pergunta": "Falar com atendente humano",
+      "palavras_chave": [
+        "atendente",
+        "humano",
+        "pessoa",
+        "suporte",
+        "contato",
+        "telefone",
+        "whatsapp",
+        "falar com alguem",
+        "zap",
+        "wpp",
+        "whats",
+        "atendimento humano"
+      ],
+      "resposta": "Claro! Toque no botão abaixo para chamar o suporte.",
+      "atendente": true,
+      "exemplos": [
+        "tem como conversar com uma pessoa",
+        "queria o número do whatsapp"
+      ]
+    },
+    {
+      "pergunta": "Onde vejo o caminho do caminhão?",
+      "palavras_chave": [
+        "linha do tempo",
+        "trajeto",
+        "rastreamento",
+        "systemsat"
+      ],
+      "resposta": "Na **Grade** ou em **KM / Rotas**, abra a rota e toque em **Linha do tempo**. O rastreio da Systemsat depende da permissão de localização. Em **Registros da operação** ficam a saída e a chegada informadas pela equipe.",
+      "exemplos": [
+        "como vejo o percurso do veículo",
+        "onde acompanho o caminhão pelo rastreador"
+      ],
+      "referencia": "Rastreamento_v4.38.md"
+    },
+    {
+      "pergunta": "Por que faltam cidades na linha do tempo?",
+      "palavras_chave": [
+        "registro detalhado",
+        "cidades ocultas",
+        "passagens"
+      ],
+      "resposta": "Na v4.38, o resumo prioriza as paradas previstas e as visitas reconhecidas. Se houver outras passagens, marque **Registro detalhado**. Isso muda a lista, sem alterar o mapa.",
+      "exemplos": [
+        "escondeu uma cidade do roteiro",
+        "mostrar todas as cidades da viagem"
+      ],
+      "referencia": "Rastreamento_v4.38.md"
+    },
+    {
+      "pergunta": "O que significa o cartão verde-água na Grade?",
+      "palavras_chave": [
+        "chegada a confirmar",
+        "aguardando confirmação de chegada",
+        "verde agua"
+      ],
+      "resposta": "O rastreador identificou a chegada. A rota continua aberta. Confira o horário e o KM antes de usar **Finalizar rota**. O aviso não preenche esses dados automaticamente.",
+      "exemplos": [
+        "voltou pra garagem mas a rota está aberta",
+        "aviso verde apareceu preciso finalizar"
+      ],
+      "referencia": "Rastreamento_v4.38.md"
+    },
+    {
+      "pergunta": "O que significa aguardando cupom fiscal em laranja?",
+      "palavras_chave": [
+        "cupom pendente",
+        "aviso laranja",
+        "nota abastecimento"
+      ],
+      "resposta": "A rota foi finalizada, mas ainda falta vincular a nota ou o cupom da autorização de abastecimento. Registre o documento. O alerta fiscal tem prioridade sobre o último evento do rastreador.",
+      "exemplos": [
+        "terminei a rota e ficou laranja",
+        "falta o comprovante do posto na grade"
+      ],
+      "referencia": "Rastreamento_v4.38.md"
+    },
+    {
+      "pergunta": "Cheguei na cidade da garagem. Por que o retorno não apareceu?",
+      "palavras_chave": [
+        "chegada não reconhecida",
+        "retorno garagem",
+        "destino manual"
+      ],
+      "resposta": "Entrar no município não basta. O rastreador precisa registrar o retorno à garagem. Para destino manual, o último local precisa ter área de rastreio configurada e visita registrada. Uma passagem anterior pelo local não comprova o fim da rota.",
+      "exemplos": [
+        "estou na cidade mas o rastreador não marcou a chegada",
+        "o gps não reconheceu o retorno para a base"
+      ],
+      "referencia": "Rastreamento_v4.38.md"
+    },
+    {
+      "pergunta": "Qual a diferença entre rota finalizada e concluída?",
+      "palavras_chave": [
+        "rota concluída",
+        "rota finalizada"
+      ],
+      "resposta": "Na v4.38, uma rota encerrada sem pendência de cupom aparece como **Rota Finalizada** na Grade e **Concluída** nos detalhes. Você pode consultar o histórico.",
+      "exemplos": [
+        "na grade está finalizada e no detalhe concluída",
+        "por que aparecem dois nomes pra rota encerrada"
+      ],
+      "referencia": "Rastreamento_v4.38.md"
+    },
+    {
+      "pergunta": "Posso remover a última coleta da rota?",
+      "palavras_chave": [
+        "remover coleta",
+        "excluir coleta",
+        "coleta agendada"
+      ],
+      "resposta": "Na edição da rota, é possível remover a última coleta desde a v4.37.3. Se houver descarga agendada vinculada, confira o aviso antes de salvar. O sistema pede confirmação para cancelar essa descarga.",
+      "exemplos": [
+        "tirar a última coleta cancela descarga",
+        "remover coleta com descarga marcada"
+      ],
+      "referencia": "Rastreamento_v4.38.md"
+    },
+    {
+      "pergunta": "Como o gestor confere as batidas de um motorista?",
+      "palavras_chave": [
+        "lista de presença",
+        "consultar marcações",
+        "jornada vigente"
+      ],
+      "resposta": "Na **Lista de presença**, selecione o período e o motorista. Compare as marcações com a jornada vigente. Cada gestor consulta os motoristas do seu escopo.",
+      "exemplos": [
+        "como revisar a jornada na web",
+        "onde o gestor vê as marcações da equipe"
+      ],
+      "referencia": "Ponto_Frotas.md"
+    },
+    {
+      "pergunta": "Posso bater ponto pelo motorista com meu acesso de administrador?",
+      "palavras_chave": [
+        "bater pelo motorista",
+        "marcar no lugar",
+        "em nome de outro"
+      ],
+      "resposta": "O acesso administrativo na web não permite bater ponto no lugar de outro motorista no celular. O aplicativo identifica a pessoa pelo vínculo entre a conta e o motorista ativo.",
+      "exemplos": [
+        "gerente pode marcar pelo funcionário",
+        "posso registrar entrada no lugar do colega"
+      ],
+      "referencia": "Ponto_Frotas.md"
+    },
+    {
+      "pergunta": "Por que o TXT não mostra coordenadas?",
+      "palavras_chave": [
+        "coordenadas txt",
+        "localização no arquivo",
+        "log sem gps"
+      ],
+      "resposta": "A exportação do TXT exige acesso ao próprio histórico. As coordenadas dependem de permissão específica. Trate o arquivo como dado pessoal e consulte o histórico do Frotas para confirmar o registro.",
+      "exemplos": [
+        "exportei log sem coordenadas",
+        "cadê a localização no arquivo txt"
+      ],
+      "referencia": "Ponto_Frotas.md"
+    },
+    {
+      "pergunta": "O pedido de ajuste pendente já mudou meu horário?",
+      "palavras_chave": [
+        "ajuste pendente",
+        "correção aprovada",
+        "substituta",
+        "auditoria"
+      ],
+      "resposta": "Enquanto o pedido estiver pendente, a correção ainda não foi aplicada. Peça ao gestor para conferir a marcação original, a substituta e a auditoria na **Lista de presença**.",
+      "exemplos": [
+        "pedi correção e o horário não mudou",
+        "ajuste ainda aguardando aprovação"
+      ],
+      "referencia": "Ponto_Frotas.md"
+    },
+    {
+      "pergunta": "A frequência manual altera as horas de entrada e saída?",
+      "palavras_chave": [
+        "frequência manual",
+        "horas de entrada",
+        "lançamento manual"
+      ],
+      "resposta": "A frequência mensal manual é separada das marcações de entrada e saída. Se o horário da batida estiver incorreto, solicite um ajuste com motivo e aprovação.",
+      "exemplos": [
+        "lancei frequência mas as horas não mudaram",
+        "dia trabalhado muda a batida"
+      ],
+      "referencia": "Ponto_Frotas.md"
+    },
+    {
+      "pergunta": "Trocar a cotação libera pedido acima do limite?",
+      "palavras_chave": [
+        "trocar cotação",
+        "orçamento acima do limite",
+        "alçada anterior"
+      ],
+      "resposta": "Trocar a cotação não libera um pedido que já estava acima da alçada. A aprovação verifica o valor anterior e a nova opção. Uma cotação acima do limite não pode ser selecionada pelo gerente.",
+      "exemplos": [
+        "se baixar o orçamento posso aprovar",
+        "mudar a cotação pra caber na alçada"
+      ],
+      "referencia": "Autorizacoes_e_Excel_v4.37.md"
+    },
+    {
+      "pergunta": "Preciso reenviar os anexos ao autorizar manutenção?",
+      "palavras_chave": [
+        "reenviar anexos",
+        "arquivos originais"
+      ],
+      "resposta": "Os anexos já cadastrados são preservados com autor e data na autorização. Se ocorrer uma falha, atualize a lista e confira o estado do pedido antes de tentar novamente.",
+      "exemplos": [
+        "os arquivos somem depois de aprovar",
+        "mandar anexos de novo na aprovação"
+      ],
+      "referencia": "Autorizacoes_e_Excel_v4.37.md"
+    },
+    {
+      "pergunta": "A observação ao Financeiro registra pagamento da manutenção?",
+      "palavras_chave": [
+        "observação financeiro",
+        "declarar pagamento"
+      ],
+      "resposta": "A observação pode acompanhar a aprovação sem registrar pagamento. A declaração de pagamento continua restrita à Diretoria.",
+      "exemplos": [
+        "aprovar manutenção já paga a oficina",
+        "quem declara pagamento da oficina"
+      ],
+      "referencia": "Autorizacoes_e_Excel_v4.37.md"
+    },
+    {
+      "pergunta": "Como calcular o saldo após corrigir os gastos em dinheiro?",
+      "palavras_chave": [
+        "saldo corrigido",
+        "calcular troco",
+        "dinheiro entregue",
+        "devolver",
+        "devo devolver"
+      ],
+      "resposta": "Subtraia os gastos em dinheiro corrigidos do valor entregue. Considere o que já foi devolvido e eventuais restituições. Exemplo sem restituições: recebeu R$ 75, gastou R$ 55 e já devolveu R$ 10. Ainda faltam R$ 10 para devolver.",
+      "exemplos": [
+        "quanto falta devolver depois da correção",
+        "como calcular o acerto em dinheiro"
+      ],
+      "referencia": "Edicao_Apuracao_v4.37.1.md"
+    },
+    {
+      "pergunta": "Por que o crédito do cartão aparece separado da diferença?",
+      "palavras_chave": [
+        "crédito total",
+        "diferença zero",
+        "valor cartão"
+      ],
+      "resposta": "O crédito do cartão é calculado separadamente do dinheiro. Desde a v4.37.2, o comprovante e os detalhes separam o crédito total da diferença da última correção. Mesmo com diferença zero, o total continua visível.",
+      "exemplos": [
+        "diferença zerada mas ainda aparece crédito",
+        "qual o valor total do cartão na despesa"
+      ],
+      "referencia": "Edicao_Apuracao_v4.37.1.md"
+    },
+    {
+      "pergunta": "Posso corrigir uma despesa enquanto aguardo devolução?",
+      "palavras_chave": [
+        "corrigir sem reabrir",
+        "devolução pendente",
+        "apuração conferida"
+      ],
+      "resposta": "O administrador com acesso à despesa e aos valores pode corrigir uma apuração conferida mesmo com devolução pendente. A correção dispensa reabertura. A baixa continua com o Financeiro.",
+      "exemplos": [
+        "preciso reabrir a apuração para corrigir",
+        "aguardando devolução permite correção"
+      ],
+      "referencia": "Edicao_Apuracao_v4.37.1.md"
+    }
+  ]
+}

@@ -6,6 +6,7 @@
 // A IA só usa como fonte o FAQ e as telas lidas do sistema (busca local),
 // então ela não inventa procedimentos que não estão na base.
 import Anthropic from '@anthropic-ai/sdk';
+import { sistemas } from './sistemas.js';
 import { buscar, contatoAtendimento } from './bot.js';
 
 const MODELO = process.env.SUDI_MODELO || 'claude-opus-5-5';
@@ -26,7 +27,7 @@ export const descricaoIA = () => ({ ollama: `Ollama (${OLLAMA_MODELO})`, claude:
 let client;
 const cliente = () => (client ??= new Anthropic());
 
-const SISTEMA = `Você é o Sudi, o robozinho de suporte do sistema de gestão da empresa (Gestão UD).
+const SISTEMA = `Você é o Sudi, o robozinho de suporte da empresa. Use somente a base do sistema selecionado.
 Fale em português do Brasil, com simpatia, frases curtas e linguagem simples. Use **negrito** só para nomes de telas, menus e botões.
 Responda SOMENTE com base no conteúdo de <base_de_conhecimento>. Se a resposta não estiver ali, diga com honestidade que não sabe e ofereça o atendimento humano — nunca invente telas, menus, prazos ou procedimentos.
 Se o usuário pedir para falar com uma pessoa, estiver irritado, ou relatar erro grave, problema financeiro ou perda de dados, ofereça o atendimento humano.
@@ -57,11 +58,11 @@ const FORMATO_OLLAMA = {
   required: ['texto', 'precisa_atendente', 'link'],
 };
 
-function montarContexto(pergunta, historico) {
+function montarContexto(pergunta, historico, sistema) {
   // usa também a última pergunta do usuário para não perder o assunto em "e como faço isso?"
   const anterior = [...historico].reverse().find(m => m.role === 'user')?.content || '';
-  const achados = buscar(`${pergunta} ${anterior}`, 6);
-  if (!achados.length) return '(nenhum item encontrado para esta pergunta)';
+  const achados = buscar(`${pergunta} ${anterior}`, 6, sistema);
+  if (!achados.length) return null;
   return achados.map(({ doc }, i) => [
     `<item n="${i + 1}" tipo="${doc.tipo}">`,
     `Título: ${doc.titulo}`,
@@ -72,11 +73,13 @@ function montarContexto(pergunta, historico) {
 }
 
 /** Retorna uma resposta no mesmo formato do bot por palavras-chave, ou null se não der. */
-export async function responderComIA(pergunta, historico = []) {
-  const contexto = montarContexto(pergunta, historico);
+export async function responderComIA(pergunta, historico = [], sistema = 'frotas') {
+  const nome = sistemas.find(s => s.id === sistema)?.nome;
+  const contexto = montarContexto(pergunta, historico, sistema);
+  if (!contexto) return null;
   const mensagens = [
     ...historico,
-    { role: 'user', content: `<base_de_conhecimento>\n${contexto}\n</base_de_conhecimento>\n\nPergunta: ${pergunta}` },
+    { role: 'user', content: `Sistema: ${nome}\n<base_de_conhecimento>\n${contexto}\n</base_de_conhecimento>\n\nPergunta: ${pergunta}` },
   ];
   const texto = provedorIA() === 'ollama' ? await chamarOllama(mensagens) : await chamarClaude(mensagens);
   return texto == null ? null : interpretar(texto);

@@ -11,11 +11,12 @@
   var script = document.currentScript;
   var API = (script && script.getAttribute('data-api')) || (script ? new URL(script.src).origin : '');
   var COR = (script && script.getAttribute('data-cor')) || '#1f6feb';
+  var inicial = script && script.getAttribute('data-sistema-inicial');
+  var bloqueio = script && script.getAttribute('data-bloqueio');
   var NOME = 'Sudi';
 
   var host = document.createElement('div');
   host.id = 'sudi-widget';
-  document.body.appendChild(host);
   var root = host.attachShadow({ mode: 'open' });
 
   root.innerHTML =
@@ -37,6 +38,13 @@
     '.topo .av svg{width:24px;height:24px}' +
     '.topo b{display:block;font-size:15px}.topo small{font-size:12px;opacity:.85}' +
     '.topo button{margin-left:auto;background:none;border:none;color:#fff;font-size:22px;cursor:pointer;line-height:1}' +
+    '[hidden]{display:none!important}' +
+    '.sistemas{display:grid;gap:6px}' +
+    '.sistemas button,.trocar{font:inherit;font-size:14px;cursor:pointer;background:white;border:1px solid #d3deeb;color:#1f3858;border-radius:10px;min-height:42px;padding:8px 12px;text-align:left}' +
+    '.sistemas button:after{content:"›";float:right;color:' + COR + ';font-weight:bold}' +
+    '.sistemas button:hover,.trocar:hover{background:#edf5ff;border-color:' + COR + '}' +
+    '.selecao{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 12px;font-size:13px;color:#1f3858}' +
+    '.trocar{font-size:13px;min-height:36px;padding:6px 10px;color:' + COR + '}' +
     '.msgs{flex:1;overflow-y:auto;padding:14px;background:#f5f7fb;display:flex;flex-direction:column;gap:8px}' +
     '.m{max-width:85%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word;color:#1c1c1c}' +
     '.m.bot{background:#fff;align-self:flex-start;border-bottom-left-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.08)}' +
@@ -48,7 +56,7 @@
     '.chip:hover{background:' + COR + ';color:#fff}' +
     '.dig{align-self:flex-start;font-size:13px;color:#888;font-style:italic}' +
     'form{display:flex;border-top:1px solid #e5e7eb;padding:8px;gap:6px;background:#fff}' +
-    'input{flex:1;border:1px solid #d0d7de;border-radius:20px;padding:9px 14px;font-size:14px;outline:none;color:#111}' +
+    'input{flex:1;min-width:0;border:1px solid #d0d7de;border-radius:20px;padding:9px 14px;font-size:14px;outline:none;color:#111}' +
     'input:focus{border-color:' + COR + '}' +
     'form button{background:' + COR + ';color:#fff;border:none;border-radius:50%;width:38px;height:38px;cursor:pointer;font-size:16px}' +
     '.rodape{font-size:11px;color:#999;text-align:center;padding:0 0 6px;background:#fff}' +
@@ -57,8 +65,9 @@
     '<div class="janela" role="dialog" aria-label="Chat de suporte ' + NOME + '">' +
     '  <div class="topo"><div class="av">' + robo() + '</div><div><b>' + NOME + '</b><small>Assistente de suporte • online</small></div>' +
     '  <button class="fechar" aria-label="Fechar">×</button></div>' +
+    '  <div class="selecao" hidden><b></b><button type="button" class="trocar">Trocar sistema</button></div>' +
     '  <div class="msgs" aria-live="polite"></div>' +
-    '  <form><input placeholder="Digite sua dúvida..." maxlength="500" aria-label="Mensagem"/><button aria-label="Enviar">➤</button></form>' +
+    '  <form hidden><input placeholder="Digite sua dúvida..." maxlength="500" aria-label="Mensagem"/><button aria-label="Enviar">➤</button></form>' +
     '  <div class="rodape">Sudi • versão de teste</div>' +
     '</div>' +
     '<button class="bolha" aria-label="Abrir suporte">' + robo() + '<span class="aviso"></span></button>';
@@ -66,12 +75,32 @@
   var $ = function (s) { return root.querySelector(s); };
   var bolha = $('.bolha'), janela = $('.janela'), msgs = $('.msgs'), form = $('form'), input = $('input'), convite = $('.convite');
   var iniciou = false;
-  var historico = []; // últimas mensagens, para a IA entender o contexto
+  var selecao = $('.selecao'), sistema = null;
+  var conversa = null; // Chave temporária, restrita a esta conversa e sistema.
 
-  setTimeout(function () { if (!janela.classList.contains('aberta')) convite.hidden = false; }, 2500);
+  var timerConvite;
+  // A classe controla apenas a interface. O servidor do sistema valida o login.
+  function sincronizarLogin() {
+    if (bloqueio && document.body.classList.contains(bloqueio)) {
+      clearTimeout(timerConvite);
+      host.remove();
+      fechar();
+      iniciou = false;
+      limparConversa();
+    } else if (!host.isConnected) {
+      document.body.appendChild(host);
+      convite.hidden = true;
+      timerConvite = setTimeout(function () { if (!iniciou) convite.hidden = false; }, 2500);
+    }
+  }
+  if (bloqueio) {
+    new MutationObserver(sincronizarLogin).observe(document.body, { attributeFilter: ['class'] });
+  }
+  sincronizarLogin();
   convite.onclick = abrir;
   bolha.onclick = function () { janela.classList.contains('aberta') ? fechar() : abrir(); };
   $('.fechar').onclick = fechar;
+  $('.trocar').onclick = function () { escolherSistema(); };
 
   function abrir() {
     janela.classList.add('aberta');
@@ -79,23 +108,79 @@
     var av = $('.aviso'); if (av) av.remove();
     if (!iniciou) {
       iniciou = true;
-      addBot({ texto: 'Oi! Eu sou o **' + NOME + '**, o robozinho de suporte. 🤖\nComo posso te ajudar hoje?' });
-      enviar('oi', true);
+      escolherSistema(inicial);
     }
-    setTimeout(function () { input.focus(); }, 50);
+    if (!form.hidden) input.focus();
   }
   function fechar() { janela.classList.remove('aberta'); }
+
+  function limparConversa() {
+    sistema = null;
+    conversa = null;
+    input.value = '';
+    input.disabled = false;
+    $('.selecao b').textContent = '';
+    form.hidden = selecao.hidden = true;
+    $('.rodape').textContent = 'Sudi • versão de teste';
+    msgs.replaceChildren();
+  }
+
+  function selecionar(opcao) {
+    sistema = opcao;
+    msgs.replaceChildren();
+    $('.selecao b').textContent = sistema.nome;
+    selecao.hidden = false;
+    enviar('', true);
+  }
+
+  async function escolherSistema(preferido) {
+    limparConversa();
+    var saudacao = 'Oi! Eu sou o **Sudi**. 👋\nQual sistema você está usando?';
+    if (!preferido) addBot({ texto: saudacao });
+    var lista = document.createElement('div');
+    lista.className = 'sistemas';
+    msgs.appendChild(lista);
+    try {
+      var res = await fetch(API + '/api/sistemas');
+      if (!res.ok) throw new Error();
+      var opcoes = await res.json();
+      if (!lista.isConnected) return;
+      if (preferido) {
+        var opcaoInicial = opcoes.find(function (opcao) { return opcao.id === preferido; });
+        if (opcaoInicial) return selecionar(opcaoInicial);
+        addBot({ texto: saudacao });
+        msgs.appendChild(lista);
+      }
+      opcoes.forEach(function (opcao) {
+        var botao = document.createElement('button');
+        botao.type = 'button';
+        botao.textContent = opcao.nome;
+        botao.setAttribute('aria-label', opcao.nome);
+        botao.onclick = function () { selecionar(opcao); };
+        lista.appendChild(botao);
+      });
+    } catch (err) {
+      if (!lista.isConnected) return;
+      var repetir = document.createElement('button');
+      repetir.textContent = 'Não consegui carregar. Tentar novamente';
+      repetir.onclick = function () { escolherSistema(preferido); };
+      lista.appendChild(repetir);
+    }
+    if (lista.firstChild) lista.firstChild.focus({ preventScroll: true });
+  }
 
   form.onsubmit = function (e) {
     e.preventDefault();
     var t = input.value.trim();
-    if (!t) return;
+    if (!t || form.hidden || input.disabled) return;
     input.value = '';
     enviar(t);
   };
 
-  function enviar(texto, silencioso) {
-    if (!silencioso) {
+  function enviar(texto, inicio) {
+    var atual = sistema;
+    if (!inicio) {
+      input.disabled = true;
       // some com as sugestões antigas para não poluir a conversa
       Array.prototype.forEach.call(root.querySelectorAll('.chips.sug'), function (el) { el.remove(); });
       addMsg('eu', esc(texto));
@@ -107,16 +192,32 @@
     fetch(API + '/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mensagem: texto, pagina: location.pathname, historico: historico.slice(-8) }),
+      body: JSON.stringify({ sistema: atual.id, mensagem: texto, inicio: !!inicio, conversa: conversa }),
     })
-      .then(function (r) { return r.json(); })
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(function (r) {
+        if (atual !== sistema) return; // A resposta pertence à conversa anterior.
         dig.remove();
-        if (silencioso) { if (r.sugestoes) addChips(r.sugestoes); return; }
-        historico.push({ role: 'user', content: texto }, { role: 'assistant', content: r.texto || '' });
-        addBot(r, texto);
+        if (inicio) {
+          form.hidden = false;
+          $('.rodape').textContent = 'Conversa registrada para suporte. Não envie senhas ou documentos.';
+          addBot(r.humano ? r : { texto: 'Como posso ajudar? Escolha um assunto ou escreva sua dúvida.', sugestoes: r.sugestoes });
+          if (r.humano) $('.trocar').focus();
+          return;
+        }
+        conversa = r.conversa;
+        input.disabled = false;
+        addBot(r, r.perguntaContato);
       })
-      .catch(function () {
+      .catch(function (err) {
+        if (atual !== sistema) return;
+        input.disabled = false;
+        if (err.message === '409') {
+          conversa = null;
+          dig.remove();
+          addBot({ texto: 'A conversa expirou. Envie sua dúvida novamente para começar outra.' });
+          return;
+        }
         dig.remove();
         addBot({ texto: 'Ops, não consegui me conectar ao servidor de suporte. Tente novamente em instantes.' });
       });
@@ -137,13 +238,14 @@
 
   // Botões "falar com atendente": WhatsApp e/ou e-mail, já com a dúvida escrita.
   function addAtendimento(a, pergunta) {
-    var resumo = 'Olá! Vim pelo Sudi (suporte do sistema).' + (pergunta ? ' Minha dúvida: ' + pergunta : '');
+    var resumo = 'Olá! Vim pelo Sudi. Sistema: ' + sistema.nome + '.' + (pergunta ? ' Minha dúvida: ' + pergunta : '');
     var box = document.createElement('div');
     box.className = 'chips';
     var algum = false;
     var num = String(a.whatsapp || '').replace(/\D/g, '');
     if (num) {
-      box.appendChild(botaoLink('💬 WhatsApp', 'https://wa.me/' + num + '?text=' + encodeURIComponent(resumo)));
+      var telefone = num.replace(/^55(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3');
+      box.appendChild(botaoLink('💬 Chamar no WhatsApp ' + telefone, 'https://wa.me/' + num + '?text=' + encodeURIComponent(resumo)));
       algum = true;
     }
     if (a.email && /^[^@\s]+@[^@\s]+$/.test(a.email)) {

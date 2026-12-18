@@ -4,22 +4,27 @@
 //   POST /api/chat       -> { mensagem } => resposta do robô
 //   GET  /api/status     -> quantos itens de conhecimento estão carregados
 //   POST /api/recarregar -> relê data/*.json sem reiniciar
-//   GET  /api/sem-resposta -> perguntas que o Sudi não soube responder
+//   Histórico privado: npm run historico
 import { ROOT } from './env.js';
 import { createServer } from 'node:http';
-import { readFile, appendFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { join, normalize as normPath } from 'node:path';
-import { answer, loadKnowledge, knowledgeStats } from './bot.js';
+import { answer, encaminhar, loadKnowledge, knowledgeStats } from './bot.js';
+import { abrirHistorico, proteger } from './conversas.js';
+import { sistemas } from './sistemas.js';
 import { iaAtiva, descricaoIA, responderComIA } from './ia.js';
 
 const PUBLIC = join(ROOT, 'public');
-const LOG_SEM_RESPOSTA = join(ROOT, 'data', 'sem-resposta.jsonl');
+const banco = abrirHistorico(undefined, { servidor: true });
+setInterval(banco.expirar, 3600000).unref();
 const PORT = Number(process.env.PORT || 3000);
+const HOST = process.env.SUDI_HOST || undefined;
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml' };
 
 function json(res, status, body) {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
     // Permite que o widget rode dentro do sistema de gestão chamando este servidor
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'Content-Type',
@@ -36,23 +41,13 @@ async function lerCorpo(req) {
   return raw ? JSON.parse(raw) : {};
 }
 
-// Só aceita mensagens no formato esperado e limita o tamanho do histórico.
-function limparHistorico(h) {
-  if (!Array.isArray(h)) return [];
-  const ok = h
-    .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
-    .slice(-8)
-    .map(m => ({ role: m.role, content: m.content.slice(0, 1500) }));
-  while (ok.length && ok[0].role !== 'user') ok.shift(); // a conversa precisa começar pelo usuário
-  return ok;
-}
-
-async function responder(mensagem, historico) {
-  const basico = answer(mensagem);
+async function responder(mensagem, historico, sistema) {
+  const basico = answer(mensagem, sistema);
+  if (basico.humano && basico.fonte) return basico; // Preserva o contato solicitado mesmo com IA ativa.
   const conversaSimples = !basico.fonte && !basico.humano; // saudação, agradecimento, vazio
   if (iaAtiva() && !conversaSimples) {
     try {
-      const r = await responderComIA(mensagem, historico);
+      const r = await responderComIA(mensagem, historico, sistema);
       if (r) {
         if (r.humano && !basico.fonte) r.semResposta = true;
         return r;
@@ -66,24 +61,32 @@ async function responder(mensagem, historico) {
 }
 
 const server = createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host}`);
   try {
+    const url = new URL(req.url, 'http://localhost');
     if (req.method === 'OPTIONS') return json(res, 204, {});
+
+    if (url.pathname === '/api/sistemas' && req.method === 'GET') return json(res, 200, sistemas);
 
     if (url.pathname === '/api/chat' && req.method === 'POST') {
       const corpo = await lerCorpo(req);
-      const mensagem = String(corpo.mensagem || '').slice(0, 500);
-      const r = await responder(mensagem, limparHistorico(corpo.historico));
-      console.log(`[chat] "${mensagem}" -> ${r.fonte || (r.semResposta ? 'sem resposta' : 'conversa')}${r.humano ? ' (atendente)' : ''}`);
-      if (r.semResposta) {
-        await appendFile(LOG_SEM_RESPOSTA, JSON.stringify({ em: new Date().toISOString(), pergunta: mensagem, pagina: String(corpo.pagina || '').slice(0, 200) }) + '\n');
-        delete r.semResposta;
+      const { sistema = 'frotas', conversa, inicio, mensagem } = corpo || {};
+      const destino = encaminhar(sistema);
+      if (destino?.erro) return json(res, 400, destino);
+      // Abertura do menu não conta como mensagem da pessoa.
+      if (inicio === true) return json(res, 200, destino || answer('oi', sistema));
+      if (typeof mensagem !== 'string' || !mensagem.trim() || mensagem.length > 500) {
+        return json(res, 400, { erro: 'Digite uma mensagem de até 500 caracteres.' });
       }
+      const recebida = new Date().toISOString();
+      const id = banco.localizar(sistema, conversa);
+      if (conversa != null && !id) return json(res, 409, { erro: 'Conversa indisponível.' });
+      const pergunta = proteger(mensagem.trim());
+      const r = destino ? { ...destino, semResposta: true } :
+        await responder(pergunta, id ? banco.contexto(id) : [], sistema);
+      if (r.humano) r.perguntaContato = pergunta;
+      r.conversa = banco.registrar(sistema, conversa, pergunta, r, recebida);
+      delete r.semResposta;
       return json(res, 200, r);
-    }
-    if (url.pathname === '/api/sem-resposta') {
-      const linhas = (await readFile(LOG_SEM_RESPOSTA, 'utf8').catch(() => '')).trim().split('\n').filter(Boolean);
-      return json(res, 200, linhas.map(l => JSON.parse(l)).reverse());
     }
     if (url.pathname === '/api/status') return json(res, 200, { ok: true, bot: 'Sudi', ia: descricaoIA(), ...knowledgeStats() });
     if (url.pathname === '/api/recarregar' && req.method === 'POST') return json(res, 200, loadKnowledge());
@@ -105,7 +108,7 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, HOST, () => {
   const s = knowledgeStats();
-  console.log(`🤖 Sudi rodando em http://localhost:${PORT}  (FAQ: ${s.faq} itens, páginas lidas: ${s.paginas}, IA: ${descricaoIA()})`);
+  console.log(`🤖 Sudi rodando em http://${HOST || 'localhost'}:${PORT}  (FAQ: ${s.faq} itens, páginas lidas: ${s.paginas}, IA: ${descricaoIA()})`);
 });

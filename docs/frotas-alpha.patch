@@ -1,0 +1,64 @@
+diff --git a/index.html b/index.html
+--- a/index.html
++++ b/index.html
+@@ -4564,4 +4564,5 @@
+   </form>
+ </div>
++<script defer src="/src/sudi.js" data-api="/api/sudi.php?rota=" data-sistema-inicial="frotas" data-bloqueio="auth-locked"></script>
+ </body>
+ </html>
+diff --git a/api/sudi.php b/api/sudi.php
+new file mode 100644
+--- /dev/null
++++ b/api/sudi.php
+@@ -0,0 +1,50 @@
++<?php
++// Piloto web do Frotas. Só o PHP autenticado acessa o Sudi local.
++declare(strict_types=1);
++require __DIR__ . '/lib/bootstrap.php';
++header('Cache-Control: no-store');
++header_remove('Access-Control-Allow-Origin');
++header_remove('Access-Control-Allow-Credentials');
++$rota = $_GET['rota'] ?? '';
++if ($rota !== '/api/chat' && $rota !== '/api/sistemas') {
++    json_response(['erro' => 'Rota indisponível.'], 404);
++}
++require_method([$rota === '/api/chat' ? 'POST' : 'GET']);
++if (($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') !== 'same-origin') {
++    json_response(['erro' => 'Acesso restrito ao Frotas.'], 403);
++}
++require_auth();
++$porta = filter_var(getenv('SUDI_PORT'), FILTER_VALIDATE_INT, [
++    'options' => ['min_range' => 1024, 'max_range' => 65535],
++]);
++if (!$porta || !function_exists('curl_init')) {
++    json_response(['erro' => 'Suporte indisponível.'], 503);
++}
++
++// Não encaminhar cookies, cabeçalhos ou URL escolhida pelo navegador.
++$ch = curl_init('http://127.0.0.1:' . $porta . $rota);
++curl_setopt_array($ch, [
++    CURLOPT_RETURNTRANSFER => true,
++    CURLOPT_PROXY => '',
++    CURLOPT_FOLLOWLOCATION => false,
++    CURLOPT_CONNECTTIMEOUT => 2,
++    CURLOPT_TIMEOUT => 15,
++    CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json'],
++]);
++if ($rota === '/api/chat') {
++    if (strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0])) !== 'application/json') {
++        json_response(['erro' => 'Envie JSON.'], 415);
++    }
++    $corpo = file_get_contents('php://input', false, null, 0, 10001);
++    if ($corpo === false || strlen($corpo) > 10000) {
++        json_response(['erro' => 'Mensagem muito grande.'], 413);
++    }
++    curl_setopt($ch, CURLOPT_POSTFIELDS, $corpo);
++}
++$resposta = curl_exec($ch);
++$status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
++$dados = is_string($resposta) ? json_decode($resposta, true) : null;
++if (!is_array($dados) || !in_array($status, [200, 400, 409], true)) {
++    json_response(['erro' => 'Suporte indisponível.'], 502);
++}
++json_response($dados, $status);

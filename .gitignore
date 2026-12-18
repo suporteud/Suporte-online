@@ -4,3 +4,6 @@ node_modules/
 data/paginas.json
 # Perguntas que o Sudi não soube responder (registro local)
 data/sem-resposta.jsonl
+
+# Banco privado, inclusive arquivos auxiliares do SQLite
+data/privado/
