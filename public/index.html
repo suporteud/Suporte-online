@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sudi — teste local do balãozinho de suporte</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #eef1f5; color: #222; }
+    header { background: #24292f; color: #fff; padding: 14px 24px; font-weight: 600; }
+    .wrap { display: flex; min-height: calc(100vh - 50px); }
+    nav { width: 200px; background: #fff; border-right: 1px solid #ddd; padding: 16px; }
+    nav div { padding: 8px 6px; color: #555; border-radius: 6px; }
+    main { flex: 1; padding: 28px; }
+    .card { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); max-width: 760px; }
+    code { background: #f2f2f2; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+    pre { background: #1e1e1e; color: #ddd; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+    #status { font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header>Página de teste (simula o sistema de gestão)</header>
+  <div class="wrap">
+    <nav><div>Início</div><div>Pedidos</div><div>Clientes</div><div>Produtos</div><div>Relatórios</div></nav>
+    <main>
+      <div class="card">
+        <h2>🤖 Teste do Sudi</h2>
+        <p>Clique no balãozinho no canto inferior direito para conversar com o robô.</p>
+        <p id="status">Verificando servidor…</p>
+      </div>
+      <div class="card">
+        <h3>Como ele entraria no sistema real</h3>
+        <p>Basta uma linha antes de <code>&lt;/body&gt;</code> no layout do sistema:</p>
+        <pre>&lt;script src="https://SEU-SERVIDOR/sudi.js" data-api="https://SEU-SERVIDOR" defer&gt;&lt;/script&gt;</pre>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    fetch('/api/status').then(r => r.json()).then(s => {
+      document.getElementById('status').textContent =
+        `Servidor OK — ${s.faq} perguntas no FAQ, ${s.paginas} páginas lidas do sistema.`;
+    }).catch(() => { document.getElementById('status').textContent = 'Servidor fora do ar.'; });
+  </script>
+  <script src="/sudi.js" defer></script>
+</body>
+</html>

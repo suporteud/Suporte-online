@@ -1,0 +1,13 @@
+{
+  "name": "sudi-suporte-online",
+  "version": "0.1.0",
+  "description": "Sudi - robô de suporte online (balãozinho de atendimento) para o sistema de gestão",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "crawl": "node server/crawler.js",
+    "test": "node server/selftest.js"
+  },
+  "engines": { "node": ">=18" }
+}

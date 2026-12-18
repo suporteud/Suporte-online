@@ -1,0 +1,4 @@
+node_modules/
+.env
+# Conteúdo lido do sistema (pode conter dados internos) - não versionar
+data/paginas.json

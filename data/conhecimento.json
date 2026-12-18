@@ -1,0 +1,31 @@
+{
+  "_comentario": "Base de conhecimento do Sudi. Edite à vontade: cada item tem pergunta, palavras_chave, resposta e (opcional) link. Depois chame POST /api/recarregar ou reinicie o servidor. Estes itens são EXEMPLOS genéricos — troque pelos procedimentos reais do sistema.",
+  "sugestoes": ["Esqueci minha senha", "Como emitir um relatório?", "Falar com atendente"],
+  "itens": [
+    {
+      "pergunta": "Esqueci minha senha, como recupero?",
+      "palavras_chave": ["senha", "esqueci", "recuperar", "trocar senha", "redefinir", "bloqueado"],
+      "resposta": "Na tela de login, clique em **Esqueci minha senha** e informe seu e-mail cadastrado. Se não receber o e-mail em alguns minutos, verifique a caixa de spam ou peça ao administrador para redefinir seu acesso."
+    },
+    {
+      "pergunta": "Não consigo entrar no sistema / acesso negado",
+      "palavras_chave": ["login", "entrar", "acesso", "negado", "logar", "usuario", "permissao"],
+      "resposta": "Confira se o usuário e a senha estão corretos (atenção a maiúsculas). Se aparecer **acesso negado** em alguma tela, seu perfil pode não ter permissão para ela — fale com o administrador do sistema."
+    },
+    {
+      "pergunta": "Como emitir um relatório?",
+      "palavras_chave": ["relatorio", "relatorios", "emitir", "gerar relatorio", "imprimir", "exportar"],
+      "resposta": "Acesse o menu **Relatórios**, escolha o tipo desejado, preencha os filtros (como período) e clique em **Gerar**. (Exemplo — ajuste com o caminho real do sistema.)"
+    },
+    {
+      "pergunta": "O sistema está lento ou travando",
+      "palavras_chave": ["lento", "travando", "travou", "demorando", "carregando", "erro", "nao carrega"],
+      "resposta": "Tente: 1) atualizar a página (F5); 2) limpar o cache do navegador (Ctrl+Shift+Del); 3) testar em outra aba ou navegador. Se continuar, anote o horário e a tela onde aconteceu e fale com o suporte."
+    },
+    {
+      "pergunta": "Falar com atendente humano",
+      "palavras_chave": ["atendente", "humano", "pessoa", "suporte", "contato", "telefone", "whatsapp", "falar"],
+      "resposta": "Vou te encaminhar para o time de suporte! (Versão de teste: aqui entrará o contato real — WhatsApp, e-mail ou abertura de chamado.)"
+    }
+  ]
+}
