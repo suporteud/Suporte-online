@@ -3,12 +3,9 @@
 // - Não segue links que pareçam ações (sair, excluir, salvar, etc.).
 // - Fica apenas no mesmo domínio e respeita um limite de páginas.
 // Uso:  SUDI_COOKIE="PHPSESSID=..." npm run crawl
-import { writeFileSync, readFileSync, existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
-
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-loadDotEnv(join(ROOT, '.env'));
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ROOT } from './env.js';
 
 const BASE = new URL(process.env.SUDI_BASE_URL || 'https://gestao.lojasud.com.br/');
 const COOKIE = process.env.SUDI_COOKIE || '';
@@ -150,14 +147,6 @@ async function main() {
   };
   writeFileSync(join(ROOT, 'data', 'paginas.json'), JSON.stringify(saida, null, 2));
   console.log(`[crawler] Pronto: ${paginas.length} páginas salvas em data/paginas.json`);
-}
-
-function loadDotEnv(file) {
-  if (!existsSync(file)) return;
-  for (const line of readFileSync(file, 'utf8').split('\n')) {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
-    if (m && !(m[1] in process.env)) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
-  }
 }
 
 main().catch(err => { console.error(err); process.exit(1); });

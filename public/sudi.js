@@ -66,6 +66,7 @@
   var $ = function (s) { return root.querySelector(s); };
   var bolha = $('.bolha'), janela = $('.janela'), msgs = $('.msgs'), form = $('form'), input = $('input'), convite = $('.convite');
   var iniciou = false;
+  var historico = []; // últimas mensagens, para a IA entender o contexto
 
   setTimeout(function () { if (!janela.classList.contains('aberta')) convite.hidden = false; }, 2500);
   convite.onclick = abrir;
@@ -94,7 +95,11 @@
   };
 
   function enviar(texto, silencioso) {
-    if (!silencioso) addMsg('eu', esc(texto));
+    if (!silencioso) {
+      // some com as sugestões antigas para não poluir a conversa
+      Array.prototype.forEach.call(root.querySelectorAll('.chips.sug'), function (el) { el.remove(); });
+      addMsg('eu', esc(texto));
+    }
     var dig = document.createElement('div');
     dig.className = 'dig'; dig.textContent = NOME + ' está digitando...';
     msgs.appendChild(dig); rolar();
@@ -102,13 +107,14 @@
     fetch(API + '/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mensagem: texto, pagina: location.pathname }),
+      body: JSON.stringify({ mensagem: texto, pagina: location.pathname, historico: historico.slice(-8) }),
     })
       .then(function (r) { return r.json(); })
       .then(function (r) {
         dig.remove();
         if (silencioso) { if (r.sugestoes) addChips(r.sugestoes); return; }
-        addBot(r);
+        historico.push({ role: 'user', content: texto }, { role: 'assistant', content: r.texto || '' });
+        addBot(r, texto);
       })
       .catch(function () {
         dig.remove();
@@ -116,7 +122,7 @@
       });
   }
 
-  function addBot(r) {
+  function addBot(r, pergunta) {
     var html = fmt(r.texto || '');
     if (r.link) html += '\n<a href="' + escAttr(r.link) + '" target="_blank" rel="noopener">Abrir tela ↗</a>';
     if (r.relacionados && r.relacionados.length) {
@@ -125,12 +131,44 @@
       }).join(' · ') + '</div>';
     }
     addMsg('bot', html);
+    if (r.humano && r.atendimento) addAtendimento(r.atendimento, pergunta);
     if (r.sugestoes && r.sugestoes.length) addChips(r.sugestoes);
+  }
+
+  // Botões "falar com atendente": WhatsApp e/ou e-mail, já com a dúvida escrita.
+  function addAtendimento(a, pergunta) {
+    var resumo = 'Olá! Vim pelo Sudi (suporte do sistema).' + (pergunta ? ' Minha dúvida: ' + pergunta : '');
+    var box = document.createElement('div');
+    box.className = 'chips';
+    var algum = false;
+    var num = String(a.whatsapp || '').replace(/\D/g, '');
+    if (num) {
+      box.appendChild(botaoLink('💬 WhatsApp', 'https://wa.me/' + num + '?text=' + encodeURIComponent(resumo)));
+      algum = true;
+    }
+    if (a.email && /^[^@\s]+@[^@\s]+$/.test(a.email)) {
+      box.appendChild(botaoLink('✉️ E-mail', 'mailto:' + a.email + '?subject=' + encodeURIComponent('Suporte - sistema de gestão') + '&body=' + encodeURIComponent(resumo)));
+      algum = true;
+    }
+    if (!algum) {
+      addMsg('bot', esc('O contato do atendimento ainda não foi configurado (versão de teste).'));
+      return;
+    }
+    msgs.appendChild(box);
+    if (a.horario) addMsg('bot', '<small>Horário de atendimento: ' + esc(a.horario) + '</small>');
+    rolar();
+  }
+  function botaoLink(texto, href) {
+    var l = document.createElement('a');
+    l.className = 'chip'; l.textContent = texto; l.href = href;
+    l.target = '_blank'; l.rel = 'noopener';
+    l.style.textDecoration = 'none';
+    return l;
   }
 
   function addChips(lista) {
     var box = document.createElement('div');
-    box.className = 'chips';
+    box.className = 'chips sug';
     lista.forEach(function (s) {
       var b = document.createElement('button');
       b.className = 'chip'; b.type = 'button'; b.textContent = s;

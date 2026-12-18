@@ -2,3 +2,5 @@ node_modules/
 .env
 # Conteúdo lido do sistema (pode conter dados internos) - não versionar
 data/paginas.json
+# Perguntas que o Sudi não soube responder (registro local)
+data/sem-resposta.jsonl

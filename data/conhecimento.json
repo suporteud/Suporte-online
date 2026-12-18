@@ -1,5 +1,11 @@
 {
   "_comentario": "Base de conhecimento do Sudi. Edite à vontade: cada item tem pergunta, palavras_chave, resposta e (opcional) link. Depois chame POST /api/recarregar ou reinicie o servidor. Estes itens são EXEMPLOS genéricos — troque pelos procedimentos reais do sistema.",
+  "atendimento": {
+    "_comentario": "Preencha com os contatos reais. WhatsApp só com números, com DDI e DDD (ex.: 5511999999999). Campos vazios não aparecem.",
+    "whatsapp": "",
+    "email": "",
+    "horario": "Segunda a sexta, das 8h às 18h"
+  },
   "sugestoes": ["Esqueci minha senha", "Como emitir um relatório?", "Falar com atendente"],
   "itens": [
     {
@@ -25,7 +31,8 @@
     {
       "pergunta": "Falar com atendente humano",
       "palavras_chave": ["atendente", "humano", "pessoa", "suporte", "contato", "telefone", "whatsapp", "falar"],
-      "resposta": "Vou te encaminhar para o time de suporte! (Versão de teste: aqui entrará o contato real — WhatsApp, e-mail ou abertura de chamado.)"
+      "resposta": "Claro! Use um dos botões abaixo para falar com o time de suporte.",
+      "atendente": true
     }
   ]
 }

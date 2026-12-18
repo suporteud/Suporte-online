@@ -9,5 +9,10 @@
     "crawl": "node server/crawler.js",
     "test": "node server/selftest.js"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0"
+  }
 }

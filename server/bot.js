@@ -56,6 +56,7 @@ export function loadKnowledge() {
       titulo: item.pergunta,
       resposta: item.resposta,
       link: item.link || null,
+      atendente: Boolean(item.atendente),
       // palavras-chave pesam mais que o texto da pergunta
       peso: new Map([
         ...tokens(item.pergunta).map(t => [t, 2]),
@@ -83,19 +84,10 @@ export function knowledgeStats() { return meta; }
 const SAUDACOES = /^(oi|ola|bom dia|boa tarde|boa noite|e ai|hey|hello|opa)\b/;
 const AGRADECE = /\b(obrigad|valeu|vlw|brigad)/;
 
-export function answer(pergunta) {
-  const norm = normalize(pergunta);
-  if (!norm) return { texto: 'Pode digitar sua dúvida que eu te ajudo! 🙂', sugestoes: sugestoesPadrao() };
-
-  if (SAUDACOES.test(norm) && tokens(pergunta).length === 0) {
-    return { texto: 'Oi! Eu sou o Sudi, o assistente de suporte. Em que posso ajudar?', sugestoes: sugestoesPadrao() };
-  }
-  if (AGRADECE.test(norm) && tokens(pergunta).length <= 1) {
-    return { texto: 'Por nada! Se precisar de mais alguma coisa, é só chamar. 🤖' };
-  }
-
+// Ordena os itens de conhecimento pela relevância para a pergunta.
+export function buscar(pergunta, limite = Infinity) {
   const q = [...new Set(tokens(pergunta))];
-  const ranked = index
+  return index
     .map(doc => {
       let score = 0, hits = 0;
       for (const t of q) {
@@ -108,12 +100,33 @@ export function answer(pergunta) {
       return { doc, score };
     })
     .filter(r => r.score >= 1)
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limite);
+}
+
+export function contatoAtendimento() {
+  const { _comentario, ...contato } = loadJson('conhecimento.json', {}).atendimento || {};
+  return Object.keys(contato).length ? contato : null;
+}
+
+export function answer(pergunta) {
+  const norm = normalize(pergunta);
+  if (!norm) return { texto: 'Pode digitar sua dúvida que eu te ajudo! 🙂', sugestoes: sugestoesPadrao() };
+
+  if (SAUDACOES.test(norm) && tokens(pergunta).length === 0) {
+    return { texto: 'Oi! Eu sou o Sudi, o assistente de suporte. Em que posso ajudar?', sugestoes: sugestoesPadrao() };
+  }
+  if (AGRADECE.test(norm) && tokens(pergunta).length <= 1) {
+    return { texto: 'Por nada! Se precisar de mais alguma coisa, é só chamar. 🤖' };
+  }
+
+  const ranked = buscar(pergunta);
 
   if (!ranked.length) {
     return {
       texto: 'Hmm, ainda não sei responder isso. 😅 Tente com outras palavras ou fale com um atendente humano.',
       humano: true,
+      atendimento: contatoAtendimento(),
       sugestoes: sugestoesPadrao(),
     };
   }
@@ -125,7 +138,9 @@ export function answer(pergunta) {
     ? d.resposta
     : `Encontrei isto no sistema, na tela **${d.titulo}**:\n\n${d.resposta || '(sem resumo)'}`;
 
-  return { texto, link: d.link, fonte: d.tipo, relacionados, score: Number(melhor.score.toFixed(2)) };
+  const r = { texto, link: d.link, fonte: d.tipo, relacionados, score: Number(melhor.score.toFixed(2)) };
+  if (d.atendente) { r.humano = true; r.atendimento = contatoAtendimento(); }
+  return r;
 }
 
 function sugestoesPadrao() {

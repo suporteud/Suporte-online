@@ -1,11 +1,15 @@
 # 🤖 Sudi — robô de suporte online
 
 Protótipo de um **balãozinho de atendimento por bot** para o sistema de gestão.
-Versão de **teste**: roda em `localhost`, sem dependências (só Node.js 18+).
+Versão de **teste**: roda em `localhost` com Node.js 18+.
 
 ![Prévia](docs/preview.png)
 
 ## Como rodar
+
+```bash
+npm install
+```
 
 ```bash
 npm start
@@ -23,6 +27,35 @@ Abra http://localhost:3000 e clique no balãozinho no canto inferior direito.
 A busca é por palavras-chave (sem acento, singular/plural). O FAQ tem prioridade; se nada casar,
 ele procura nas telas lidas do sistema e devolve o nome da tela, seus campos e um link para ela.
 Depois de editar o JSON: `curl -X POST localhost:3000/api/recarregar` (ou reinicie).
+
+## Respostas com IA (opcional)
+
+Com a IA ligada, o Sudi usa o **Claude** para responder com mais naturalidade, entendendo a conversa
+(ex.: "e onde fica isso?"). Ele continua usando **só** o FAQ e as telas lidas como fonte, sem inventar
+procedimentos. Se a IA falhar ou estiver sem credencial, ele volta sozinho para a busca por palavras-chave.
+
+1. Credencial da Anthropic: no seu computador, rode `ant auth login` (login pelo navegador, numa conta do
+   Claude Console) **ou** coloque `ANTHROPIC_API_KEY=...` no `.env`.
+2. No `.env`: `SUDI_IA=on`
+3. Reinicie com `npm start`. A linha de início mostra `IA: ligada`.
+
+Cada pergunta respondida pela IA gera um custo pequeno na conta da Anthropic.
+
+## Falar com atendente
+
+Quando o Sudi não sabe a resposta, ou a pessoa pede um humano, aparecem botões de **WhatsApp** e **E-mail**
+com a dúvida já escrita. Configure em `data/conhecimento.json`, no bloco `atendimento`:
+
+```json
+"atendimento": { "whatsapp": "5511999999999", "email": "suporte@suaempresa.com.br", "horario": "Seg a sex, 8h às 18h" }
+```
+
+![Atendente](docs/preview-atendente.png)
+
+## Perguntas sem resposta
+
+Toda pergunta que o Sudi não soube responder fica em `data/sem-resposta.jsonl` (fora do git).
+Para ver a lista: http://localhost:3000/api/sem-resposta. Use-a para criar novos itens no FAQ.
 
 ## Ler o sistema de gestão (crawler somente leitura)
 
@@ -91,12 +124,13 @@ public/sudi.js         widget do balãozinho (JS puro, um arquivo)
 public/index.html      página de teste que simula o sistema
 server/index.js        servidor HTTP + API /api/chat
 server/bot.js          motor de respostas (busca por palavras-chave)
+server/ia.js           respostas com IA (Claude), opcional
+server/env.js          leitura do arquivo .env
 server/crawler.js      leitor somente-leitura do sistema
 data/conhecimento.json FAQ editável
 ```
 
 ## Próximos passos sugeridos
 - Trocar os exemplos do FAQ pelos procedimentos reais.
-- Respostas com IA (Claude) usando o FAQ + telas lidas como contexto.
-- Encaminhar para atendente humano (WhatsApp/chamado) quando o bot não souber.
-- Registrar perguntas sem resposta para enriquecer o FAQ.
+- Preencher os contatos de atendimento.
+- Integrar ao próprio projeto Next.js (componente React + rota de API), usando o login do usuário.
